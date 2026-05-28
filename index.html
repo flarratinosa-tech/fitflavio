@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FIT/FLAVIO">
+<meta name="theme-color" content="#0d0f10">
+<title>FIT/FLAVIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#0d0f10; --s1:#161819; --s2:#1e2022; --s3:#252729;
+  --b1:#2a2d30; --b2:#353a3e; --b3:#454a50;
+  --acc:#c8f76e; --acc2:#a8e050; --acc-d:rgba(200,247,110,0.1);
+  --txt:#e8eaec; --txt2:#8d9399; --txt3:#5a6068;
+  --blue:#4aa8ff; --blue-d:rgba(74,168,255,0.1);
+  --grn:#4ade80; --grn-d:rgba(74,222,128,0.1);
+  --org:#fb923c; --org-d:rgba(251,146,60,0.1);
+  --red:#f87171; --red-d:rgba(248,113,113,0.1);
+  --pur:#a78bfa; --pur-d:rgba(167,139,250,0.1);
+  --r:14px; --rs:10px; --rxs:6px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;overflow:hidden}
+input,select,textarea,button{font-family:'DM Sans',sans-serif;-webkit-appearance:none}
+select{appearance:none}
+select option{background:var(--s2);color:var(--txt)}
+textarea{resize:none}
+
+/* Layout */
+#app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:var(--bg)}
+.topbar{
+  padding: calc(var(--safe-top) + 10px) 16px 10px;
+  background:var(--s1);border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0
+}
+.logo{font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--acc);font-family:'DM Mono',monospace}
+.logo span{color:var(--txt3)}
+.topbadge{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--pur-d);color:var(--pur);font-family:'DM Mono',monospace;font-weight:500}
+.topdate{font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:calc(16px + var(--safe-bot))}
+.tabbar{
+  display:flex;padding:8px 0 calc(8px + var(--safe-bot));
+  background:var(--s1);border-top:1px solid var(--b1);flex-shrink:0
+}
+.tbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px 0;background:none;border:none}
+.tbtn i{font-size:20px;color:var(--txt3);transition:.12s}
+.tbtn span{font-size:9px;color:var(--txt3);transition:.12s}
+.tbtn.on i{color:var(--acc)}
+.tbtn.on span{color:var(--acc)}
+
+/* Sections */
+.sec{display:none}.sec.on{display:block}
+.stitle{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:14px}
+
+/* Cards */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+
+/* Buttons */
+.btn-acc{background:var(--acc);color:#0d0f10;border:none;border-radius:var(--rs);padding:14px;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:.12s;letter-spacing:.01em}
+.btn-acc:active{transform:scale(.98);background:var(--acc2)}
+.btn-acc:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-out{background:transparent;color:var(--txt2);border:1px solid var(--b2);border-radius:var(--rs);padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:.12s}
+.btn-out:active{background:var(--s2)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px}
+
+/* GYM — generate state */
+.gen-state{padding:32px 16px;text-align:center}
+.gen-day-lbl{font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.gen-heading{font-size:24px;font-weight:600;color:var(--txt);margin-bottom:6px}
+.gen-sub{font-size:13px;color:var(--txt2);margin-bottom:32px;line-height:1.5}
+.gen-meta{margin-top:16px}
+.gen-meta-row{font-size:12px;color:var(--txt3);line-height:1.8}
+.gen-meta-row span{color:var(--txt2)}
+
+/* GYM — loading state */
+.load-state{padding:48px 16px;text-align:center;display:none}
+.spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--b2);border-top-color:var(--acc);animation:spin .7s linear infinite;margin:0 auto 16px}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.load-txt{font-size:14px;color:var(--txt2);margin-bottom:12px}
+.load-steps{font-size:12px;color:var(--txt3);font-family:'DM Mono',monospace;line-height:2}
+.load-step{transition:.3s}
+.load-step.on{color:var(--acc)}
+
+/* GYM — routine state */
+.rut-state{display:none}
+.rut-banner{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;display:flex;align-items:flex-start;gap:12px}
+.rut-day{font-size:18px;font-weight:600;color:var(--txt)}
+.rut-date{font-size:11px;color:var(--txt3);margin-top:2px}
+.rut-note{font-size:12px;color:var(--txt2);font-style:italic;line-height:1.5;flex:1;border-left:1px solid var(--b1);padding-left:12px}
+.rut-acc{color:var(--acc);font-style:normal;font-weight:500}
+
+/* Exercise table */
+.ex-table{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.ex-thead{display:grid;grid-template-columns:1fr 42px 42px 58px 46px 30px;gap:4px;padding:8px 14px;border-bottom:1px solid var(--b1);background:var(--s2)}
+.ex-col{font-size:10px;color:var(--txt3);text-align:center;font-family:'DM Mono',monospace}
+.ex-col.l{text-align:left}
+.ex-row{display:grid;grid-template-columns:1fr 42px 42px 58px 46px 30px;gap:4px;padding:10px 14px;border-bottom:1px solid var(--b1);align-items:center;transition:.1s}
+.ex-row:last-child{border-bottom:none}
+.ex-row.done{opacity:.4}
+.ex-name{font-size:13px;color:var(--txt);line-height:1.3}
+.ex-name.done{text-decoration:line-through;color:var(--txt3)}
+.ex-tag{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;display:inline-block;margin-top:3px;font-family:'DM Mono',monospace}
+.ex-nota{font-size:10px;color:var(--txt3);font-style:italic;margin-top:2px}
+.mini-inp{background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:5px 4px;font-size:12px;color:var(--txt);width:100%;text-align:center;font-family:'DM Mono',monospace;outline:none}
+.mini-inp:focus{border-color:var(--acc);background:var(--acc-d)}
+.unit-sel{background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:5px 2px;font-size:11px;color:var(--txt2);width:100%;cursor:pointer;text-align:center}
+.ck-btn{width:28px;height:28px;border-radius:7px;border:2px solid var(--b2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.12s;color:var(--txt3);font-size:16px}
+.ck-btn:active{transform:scale(.9)}
+.ck-btn.on{background:var(--acc);border-color:var(--acc);color:#0d0f10}
+
+/* Progress */
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog-bar{flex:1;height:4px;background:var(--s3);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--acc);border-radius:2px;transition:.3s}
+.prog-lbl{font-size:12px;color:var(--txt2);font-family:'DM Mono',monospace;white-space:nowrap}
+.prog-cnt{font-size:22px;font-weight:600;color:var(--acc);font-family:'DM Mono',monospace}
+
+/* Save bar */
+.save-bar{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+
+/* Cardio */
+.cardio-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.cardio-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.cardio-fields{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.field-group{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.field-wrap{display:flex;align-items:center;gap:6px}
+.field-inp{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);padding:10px 12px;font-size:16px;font-weight:500;color:var(--txt);font-family:'DM Mono',monospace;outline:none;width:88px;text-align:center}
+.field-inp:focus{border-color:var(--acc);background:var(--acc-d)}
+.field-unit{font-size:12px;color:var(--txt3)}
+.mark-btn{padding:10px 18px;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:500;margin-left:auto;transition:.12s;border:1px solid var(--b2);background:transparent;color:var(--txt2)}
+.mark-btn.on{background:var(--grn-d);border-color:var(--grn);color:var(--grn)}
+.mark-btn:active{transform:scale(.97)}
+
+/* Food */
+.food-card{border-radius:var(--r);overflow:hidden;border:1.5px solid var(--b1);margin-bottom:10px}
+.food-card.casa{border-left:4px solid var(--grn)}
+.food-card.ofi{border-left:4px solid var(--blue)}
+.food-hdr{padding:11px 14px;display:flex;align-items:center;gap:8px;background:var(--s2)}
+.food-title-text{font-size:14px;font-weight:600}
+.food-badge{font-size:10px;padding:2px 7px;border-radius:4px;font-family:'DM Mono',monospace;font-weight:500;margin-left:auto}
+.badge-casa{background:var(--grn-d);color:var(--grn)}
+.badge-ofi{background:var(--blue-d);color:var(--blue)}
+.food-body{padding:12px 14px;background:var(--s1)}
+.food-sug{font-size:12px;color:var(--txt2);font-style:italic;line-height:1.5;margin-bottom:10px}
+.food-textarea{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);padding:10px 12px;font-size:13px;color:var(--txt);outline:none;min-height:52px;margin-bottom:8px;line-height:1.5}
+.food-textarea:focus{border-color:var(--acc);background:var(--acc-d)}
+.food-btns{display:flex;gap:6px;flex-wrap:wrap}
+.food-btn{padding:7px 12px;font-size:12px;font-weight:500;border-radius:7px;border:1px solid var(--b2);background:transparent;color:var(--txt2);cursor:pointer;transition:.12s}
+.food-btn:active{background:var(--s2)}
+.food-btn.hl{border-color:var(--acc);color:var(--acc)}
+.food-btn.pur{border-color:var(--pur);color:var(--pur)}
+
+/* Macros */
+.macro-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.macro-card{background:var(--s2);border-radius:var(--rs);padding:12px 14px}
+.macro-val{font-size:22px;font-weight:600;font-family:'DM Mono',monospace}
+.macro-lbl{font-size:11px;color:var(--txt3);margin-top:2px}
+.macro-bar{height:3px;background:var(--s3);border-radius:2px;margin-top:8px;overflow:hidden}
+.macro-fill{height:100%;border-radius:2px}
+.macro-note{font-size:10px;color:var(--txt3);margin-top:5px}
+.info-box{border-radius:var(--rs);padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:10px}
+.info-box.blue{background:var(--blue-d);border:1px solid rgba(74,168,255,.2);color:var(--blue)}
+.info-box.red{background:var(--red-d);border:1px solid rgba(248,113,113,.2);color:var(--red)}
+.macro-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* IA */
+.ia-out{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px;min-height:220px;font-size:14px;line-height:1.7;color:var(--txt);white-space:pre-wrap;margin-bottom:12px;word-break:break-word}
+.chat-row{display:flex;gap:8px}
+.chat-inp{flex:1;background:var(--s2);border:1px solid var(--b1);border-radius:24px;padding:12px 16px;font-size:14px;color:var(--txt);outline:none}
+.chat-inp:focus{border-color:var(--acc)}
+.chat-send{width:44px;height:44px;background:var(--acc);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#0d0f10;flex-shrink:0;transition:.12s}
+.chat-send:active{transform:scale(.95);background:var(--acc2)}
+.chat-send:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.ia-status{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--txt3)}
+.ia-dot{width:8px;height:8px;border-radius:50%;background:var(--b2)}
+.ia-dot.on{background:var(--acc);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Toast */
+#toast{position:fixed;bottom:calc(80px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(10px);background:var(--acc);color:#0d0f10;padding:10px 22px;border-radius:24px;font-size:13px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:100}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Warn */
+.warn{background:var(--red-d);border:1px solid rgba(248,113,113,.2);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--red);margin-bottom:12px;line-height:1.5;display:flex;gap:8px}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <div class="logo">FIT<span>/</span>FLAVIO</div>
+    <span class="topbadge">PPL · 5 días</span>
+    <div class="topdate" id="topdate"></div>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- GYM -->
+    <div class="sec on" id="sec-gym">
+
+      <!-- State 1: Generate -->
+      <div id="gym-gen">
+        <div class="gen-state">
+          <div class="gen-day-lbl" id="next-day-lbl">Cargando...</div>
+          <div class="gen-heading">¿Listo para entrenar?</div>
+          <div class="gen-sub">El agente leerá tu Sheets y generará<br>la rutina del día con pesos sugeridos</div>
+          <button class="btn-acc" id="btn-gen" onclick="startGenerar()">
+            <i class="ti ti-sparkles" style="font-size:18px;vertical-align:-3px;margin-right:6px"></i>
+            Generar rutina de hoy
+          </button>
+          <div class="gen-meta" id="gen-meta"></div>
+        </div>
+      </div>
+
+      <!-- State 2: Loading -->
+      <div id="gym-load" class="load-state">
+        <div class="spinner"></div>
+        <div class="load-txt">Consultando tu historial...</div>
+        <div class="load-steps">
+          <div class="load-step" id="ls1">↳ Conectando con Sheets</div>
+          <div class="load-step" id="ls2">↳ Leyendo últimas sesiones</div>
+          <div class="load-step" id="ls3">↳ Calculando progresión de pesos</div>
+          <div class="load-step" id="ls4">↳ Generando rutina personalizada</div>
+        </div>
+      </div>
+
+      <!-- State 3: Routine -->
+      <div id="gym-rut" class="rut-state">
+        <div class="rut-banner">
+          <div>
+            <div class="rut-day" id="rut-day">Push</div>
+            <div class="rut-date" id="rut-date"></div>
+          </div>
+          <div class="rut-note" id="rut-note"></div>
+        </div>
+        <div class="ex-table">
+          <div class="ex-thead">
+            <span class="ex-col l">Ejercicio</span>
+            <span class="ex-col">S</span>
+            <span class="ex-col">R</span>
+            <span class="ex-col">Peso</span>
+            <span class="ex-col">Und</span>
+            <span class="ex-col"></span>
+          </div>
+          <div id="ex-rows"></div>
+        </div>
+        <div class="save-bar">
+          <div>
+            <div class="prog-cnt" id="prog-cnt">0/0</div>
+            <div style="font-size:11px;color:var(--txt2)">completados</div>
+          </div>
+          <div class="prog-bar" style="flex:1"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+          <button class="btn-acc" style="width:auto;padding:12px 18px;font-size:13px" id="btn-save" onclick="guardarFuerza()" disabled>
+            Guardar →
+          </button>
+        </div>
+        <button class="btn-out" style="width:100%;text-align:center" onclick="resetGym()">
+          <i class="ti ti-refresh" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>
+          Nueva rutina
+        </button>
+      </div>
+    </div>
+
+    <!-- CARDIO -->
+    <div class="sec" id="sec-cardio">
+      <div class="stitle">Cardio</div>
+      <div class="cardio-card">
+        <div class="cardio-title">
+          <i class="ti ti-run" style="color:var(--org);font-size:22px"></i> Carrera
+        </div>
+        <div class="cardio-fields">
+          <div class="field-group">
+            <span class="field-label">Distancia</span>
+            <div class="field-wrap">
+              <input type="number" class="field-inp" id="run-dist" value="5" min="0" step="0.5">
+              <span class="field-unit">km</span>
+            </div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Tiempo</span>
+            <div class="field-wrap">
+              <input type="number" class="field-inp" id="run-time" value="30" min="1">
+              <span class="field-unit">min</span>
+            </div>
+          </div>
+          <button class="mark-btn" id="run-mark" onclick="toggleMark('run')">Marcar</button>
+        </div>
+      </div>
+      <div class="cardio-card">
+        <div class="cardio-title">
+          <i class="ti ti-ripple" style="color:var(--blue);font-size:22px"></i> Natación
+        </div>
+        <div class="cardio-fields">
+          <div class="field-group">
+            <span class="field-label">Distancia</span>
+            <div class="field-wrap">
+              <input type="number" class="field-inp" id="swim-dist" value="1000" min="100" step="100">
+              <span class="field-unit">m</span>
+            </div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Tiempo (opc)</span>
+            <div class="field-wrap">
+              <input type="number" class="field-inp" id="swim-time" placeholder="—" min="1">
+              <span class="field-unit">min</span>
+            </div>
+          </div>
+          <button class="mark-btn" id="swim-mark" onclick="toggleMark('swim')">Marcar</button>
+        </div>
+      </div>
+      <button class="btn-acc" onclick="guardarCardio()">Guardar cardio en Sheets →</button>
+    </div>
+
+    <!-- FOOD -->
+    <div class="sec" id="sec-food">
+      <div class="stitle">Registro alimenticio</div>
+      <div id="food-cards"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn-out btn-sm" onclick="askIA('Lista del súper de la semana en dos secciones claramente separadas: CASA (licuado + cena) y OFICINA (desayuno + colación + pre-entreno). Productos concretos con cantidades. Incluye munchies nocturnos saludables dulces y salados. Optimizado para llegar a 187g proteína/día.')">Lista del súper</button>
+        <button class="btn-out btn-sm" onclick="askIA('Plan de comidas para esta semana completo, 5 tiempos por día. Cierra el gap de proteína (faltan ~63g/día). Prioriza alimentos reales y prácticos. Formato tabla por día.')">Plan semanal</button>
+      </div>
+    </div>
+
+    <!-- MACROS -->
+    <div class="sec" id="sec-macros">
+      <div class="stitle">Perfil nutricional · 89 kg · 1.85 m · 36 años</div>
+      <div class="macro-grid">
+        <div class="macro-card"><div class="macro-val" style="color:var(--acc)">2,650</div><div class="macro-lbl">kcal objetivo</div></div>
+        <div class="macro-card"><div class="macro-val" style="color:var(--blue)">2,900</div><div class="macro-lbl">TDEE estimado</div></div>
+        <div class="macro-card"><div class="macro-val" style="color:var(--org)">26.0</div><div class="macro-lbl">IMC</div></div>
+        <div class="macro-card"><div class="macro-val" style="color:var(--grn)">−250</div><div class="macro-lbl">déficit diario</div></div>
+      </div>
+      <div class="macro-grid">
+        <div class="macro-card">
+          <div class="macro-val" style="color:var(--blue)">187g</div>
+          <div class="macro-lbl">Proteína objetivo</div>
+          <div class="macro-bar"><div class="macro-fill" style="width:66%;background:var(--blue)"></div></div>
+          <div class="macro-note">actual ~124g · faltan 63g</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-val" style="color:var(--org)">295g</div>
+          <div class="macro-lbl">Carbohidratos</div>
+          <div class="macro-bar"><div class="macro-fill" style="width:73%;background:var(--org)"></div></div>
+          <div class="macro-note">actual ~215g estimado</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-val" style="color:var(--pur)">80g</div>
+          <div class="macro-lbl">Grasa</div>
+          <div class="macro-bar"><div class="macro-fill" style="width:75%;background:var(--pur)"></div></div>
+          <div class="macro-note">actual ~50g estimado</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-val" style="color:var(--grn)">~2,180</div>
+          <div class="macro-lbl">kcal actual est.</div>
+          <div class="macro-bar"><div class="macro-fill" style="width:82%;background:var(--grn)"></div></div>
+          <div class="macro-note">470 kcal bajo target</div>
+        </div>
+      </div>
+      <div class="info-box blue"><strong>Gap principal:</strong> 63g proteína/día. Con whey ya sumas ~40g antes del mediodía. Sube desayuno y colación de oficina a 20g+ cada uno para cerrar el gap.</div>
+      <div class="info-box red"><strong>Cannabis:</strong> Uso nocturno mejora sueño → positivo para recuperación. Munchies nocturnos: nueces, queso cottage, proteína — no interrumpen objetivos.</div>
+      <div class="macro-actions">
+        <button class="btn-out btn-sm" onclick="askIA('Recomiéndame suplementos adicionales a whey+creatina para recomposición, longevidad y salud general. Solo los de mayor evidencia científica. Dosis y timing específicos por suplemento.')">Suplementos</button>
+        <button class="btn-out btn-sm" onclick="askIASheets('Lee la hoja Nutricion del Sheets '+SHEET_ID+' y analiza mi alimentación registrada. Dame promedio de macros, comparación vs objetivos, y los 3 ajustes más importantes que debo hacer.')">Analizar historial</button>
+      </div>
+    </div>
+
+    <!-- IA -->
+    <div class="sec" id="sec-ia">
+      <div class="ia-status">
+        <div class="ia-dot" id="ia-dot"></div>
+        <span id="ia-status-txt">Agente listo</span>
+      </div>
+      <div class="ia-out" id="ia-out">Las respuestas del agente aparecen aquí.<br><br>También puedes hacer preguntas directas abajo — sobre entrenamiento, nutrición, suplementos, progresión, o cualquier cosa relacionada con tus objetivos.</div>
+      <div class="chat-row">
+        <input type="text" class="chat-inp" id="chat-inp" placeholder="Pregúntale algo al agente..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="chat-send" id="chat-send" onclick="sendChat()">
+          <i class="ti ti-arrow-up"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabbar">
+    <button class="tbtn on" id="tb-gym" onclick="switchTab('gym')">
+      <i class="ti ti-barbell"></i><span>Fuerza</span>
+    </button>
+    <button class="tbtn" id="tb-cardio" onclick="switchTab('cardio')">
+      <i class="ti ti-run"></i><span>Cardio</span>
+    </button>
+    <button class="tbtn" id="tb-food" onclick="switchTab('food')">
+      <i class="ti ti-bowl"></i><span>Nutrición</span>
+    </button>
+    <button class="tbtn" id="tb-macros" onclick="switchTab('macros')">
+      <i class="ti ti-chart-bar"></i><span>Macros</span>
+    </button>
+    <button class="tbtn" id="tb-ia" onclick="switchTab('ia')">
+      <i class="ti ti-message"></i><span>IA</span>
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SHEET_ID = "1-pUw2_ilYbqY8oenJPQQbtc8FzalEW3VbYHzColWh78";
+
+const TAG_COLORS = {
+  "Pecho":       {bg:"rgba(251,146,60,.15)",c:"#fb923c"},
+  "Hombro":      {bg:"rgba(200,247,110,.15)",c:"#c8f76e"},
+  "Hombro post.":{bg:"rgba(200,247,110,.15)",c:"#c8f76e"},
+  "Tríceps":     {bg:"rgba(248,113,113,.15)",c:"#f87171"},
+  "Espalda":     {bg:"rgba(74,168,255,.15)",c:"#4aa8ff"},
+  "Bíceps":      {bg:"rgba(168,224,80,.15)",c:"#a8e050"},
+  "Pierna":      {bg:"rgba(74,222,128,.15)",c:"#4ade80"},
+  "Femoral":     {bg:"rgba(74,222,128,.15)",c:"#4ade80"},
+  "Cuádricep":   {bg:"rgba(74,222,128,.15)",c:"#4ade80"},
+  "Aductor":     {bg:"rgba(74,222,128,.15)",c:"#4ade80"},
+  "Pantorrilla": {bg:"rgba(74,222,128,.15)",c:"#4ade80"},
+  "Abs":         {bg:"rgba(90,96,104,.2)",c:"#8d9399"},
+};
+
+const MEALS = [
+  {id:"licuado",   label:"Licuado",       loc:"casa",   icon:"🥤", sug:"Whey + creatina + granola + fruta · ~40g prot. Tu mejor tiempo."},
+  {id:"desayuno",  label:"Desayuno",      loc:"oficina",icon:"🍳", sug:"Jamón pavo + pretzels + mandarina · ~12g prot. Añade 2 huevos duros para llegar a 20g+"},
+  {id:"colacion",  label:"Colación",      loc:"oficina",icon:"🍎", sug:"Pan integral + crema cacahuate + manzana · ~8g prot. Considera cottage 150g."},
+  {id:"preEntreno",label:"Pre-entreno",   loc:"oficina",icon:"⚡", sug:"Sandwich pavo + panela · ~28g prot. 60-90 min antes. Plátano si el entreno es pesado."},
+  {id:"cena",      label:"Comida / Cena", loc:"casa",   icon:"🍽️", sug:"200g proteína magra + arroz + ensalada · ~44g prot. Salmón 3x/semana."},
+];
+
+const SYSTEM = `Eres el agente personal de entrenamiento y nutrición de Flavio Arratia, 36 años, 89 kg, 1.85 m.
+
+OBJETIVOS: Recomposición corporal (quemar grasa + ganar masa muscular), longevidad, funcionalidad y estética. Salud primero.
+
+RESTRICCIÓN MÉDICA OBLIGATORIA:
+Hernia de disco C6-C7 resuelta. PROHIBIDO: sentadilla libre con barra, press militar tras nuca, buenos días con barra, encogimientos con barra, carga axial sobre cuello.
+
+SPLIT: Push/Pull/Legs, 5 días/semana, 45-55 min por sesión.
+
+EJERCICIOS BASE:
+PUSH: Press inclinado mancuernas, Press pecho máquina, Pec deck, Press hombro mancuernas, Elevaciones laterales, Tríceps en cuerda, Extensión tríceps arriba, Crunch máquina, Elevación de piernas
+PULL: Jalón al pecho barra ancha, Remo sentado cable, Pullover en polea, Face pull, Fly posterior, Curl bíceps mancuerna, Curl martillo, Crunch máquina, Elevación de piernas
+LEGS: Prensa de pierna, Prensa pies altos (femoral), Extensión de pierna, Curl femoral, Aductor máquina, Pantorrilla en prensa, Crunch máquina, Elevación de piernas
+
+PESOS DE REFERENCIA (mayo 2026):
+Push: Press inclinado MD 30lbs×4×10 | Press máquina 70lbs×3×10 | Pec deck 60lbs×3×15 | Laterales 10lbs×3×15 | Tríceps cuerda 15kg×3×12 | Extensión arriba 12.5kg×2×12
+Pull: Jalón 100lbs×4×10 | Remo 90lbs×3×10 | Face pull 10kg×3×15 | Fly posterior 10lbs×3×15 | Curl 15lbs×2×12 | Martillo 15lbs×2×12
+Legs: Prensa 180lbs×4×12 | Curl femoral 70lbs×3×12 | Extensión 70lbs×3×12 | Aductor 40kg×3×15 | Pantorrilla 70lbs×3×20
+
+NUTRICIÓN: 2,650 kcal target | 187g prot | 295g carbs | 80g grasa. Actual ~2,180 kcal, ~124g prot (faltan 63g).
+Suplementos: whey + creatina en licuado. 5 tiempos: licuado (casa), desayuno/colación/pre-entreno (oficina), cena (casa).
+Cannabis uso matutino y nocturno. Fin de semana libre.
+
+SHEETS ID: ${SHEET_ID}
+Hojas: "Fuerza" (Fecha,Dia,Ejercicio,Grupo,Series,Reps,Peso,Unidad,Completado) | "Cardio" (Fecha,Tipo,Distancia,Unidad,Tiempo_min) | "Nutricion" (Fecha,Tiempo,Ubicacion,Descripcion,Kcal_est,Prot_g,Carbs_g,Grasa_g,Notas)
+
+LÓGICA RUTINA DIARIA:
+1. Lee hoja "Fuerza" del Sheets
+2. Determina día (Push/Pull/Legs) según ciclo PPL y última sesión
+3. Revisa pesos últimas 2-3 sesiones del mismo tipo
+4. Si completó todas series/reps → sube peso 2.5-5 lbs o 1.25-2.5 kg
+5. Si no completó → mantén peso
+6. 3+ sesiones mismo tipo mismo peso completadas → sube sin falta
+7. Ajusta ejercicios solo si hay razón clara, justifica brevemente
+8. Responde en español, directo y concreto
+
+FORMATO JSON rutina (responde SOLO esto, sin texto extra):
+{"dia":"Push","fecha":"...","ejercicios":[{"ejercicio":"...","grupo":"...","series":"4","reps":"10","peso":"30","unidad":"lbs","nota":""}],"resumen":"..."}`;
+
+// State
+let rows = [];
+let cardioState = {run:false, swim:false};
+let foodNotes = {};
+let iaLoading = false;
+let toastTimer = null;
+
+// Init
+document.getElementById('topdate').textContent = new Date().toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+document.getElementById('next-day-lbl').textContent = 'HOY · ' + new Date().toLocaleDateString('es-MX',{weekday:'long'}).toUpperCase();
+renderFood();
+
+// Tab switching
+function switchTab(t) {
+  ['gym','cardio','food','macros','ia'].forEach(s => {
+    document.getElementById('sec-'+s).classList.toggle('on', s===t);
+    document.getElementById('tb-'+s).classList.toggle('on', s===t);
+  });
+  document.getElementById('content').scrollTop = 0;
+}
+
+// Toast
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// IA call
+async function callAPI(userMsg, onChunk, withSheets=false) {
+  const body = {
+    model:"claude-sonnet-4-20250514", max_tokens:1000, stream:true,
+    system:SYSTEM, messages:[{role:"user",content:userMsg}]
+  };
+  if(withSheets) body.mcp_servers=[{type:"url",url:"https://drivemcp.googleapis.com/mcp/v1",name:"google-drive-mcp"}];
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
+  });
+  if(!res.ok) throw new Error("API "+res.status);
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let full = "";
+  while(true){
+    const {done,value} = await reader.read(); if(done) break;
+    for(const line of dec.decode(value).split("\n")){
+      if(!line.startsWith("data: ")) continue;
+      try{
+        const d = JSON.parse(line.slice(6));
+        if(d.type==="content_block_delta"&&d.delta?.text){full+=d.delta.text; if(onChunk)onChunk(full);}
+      }catch{}
+    }
+  }
+  return full;
+}
+
+// GYM
+async function startGenerar() {
+  document.getElementById('gym-gen').style.display = 'none';
+  document.getElementById('gym-load').style.display = 'block';
+  const steps = ['ls1','ls2','ls3','ls4'];
+  let si = 0;
+  const stepTimer = setInterval(() => {
+    if(si < steps.length) { document.getElementById(steps[si]).classList.add('on'); si++; }
+  }, 900);
+  try {
+    let resp = "";
+    await callAPI(
+      `Lee la hoja "Fuerza" del Google Sheets ID ${SHEET_ID}. Analiza las últimas sesiones de Flavio, determina qué día toca hoy (Push/Pull/Legs) según el ciclo PPL y la última sesión registrada, y genera la rutina de hoy con los pesos sugeridos basados en su historial. Si la hoja no existe o está vacía usa los pesos de referencia base. Responde SOLO con el JSON de rutina, sin texto adicional ni backticks.`,
+      t => { resp = t; }, true
+    );
+    clearInterval(stepTimer);
+    const m = resp.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error("No JSON");
+    const data = JSON.parse(m[0]);
+    renderRutina(data);
+  } catch(e) {
+    clearInterval(stepTimer);
+    document.getElementById('gym-load').style.display = 'none';
+    document.getElementById('gym-gen').style.display = 'block';
+    showToast("Error: " + e.message);
+  }
+}
+
+function renderRutina(data) {
+  document.getElementById('gym-load').style.display = 'none';
+  document.getElementById('gym-rut').style.display = 'block';
+  document.getElementById('rut-day').textContent = data.dia || '—';
+  document.getElementById('rut-date').textContent = data.fecha || new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('rut-note').innerHTML = data.resumen || '';
+  rows = (data.ejercicios||[]).map(e => ({...e, done:false}));
+  renderRows();
+}
+
+function renderRows() {
+  const container = document.getElementById('ex-rows');
+  container.innerHTML = '';
+  rows.forEach((ex,i) => {
+    const tc = TAG_COLORS[ex.grupo] || TAG_COLORS['Abs'];
+    const div = document.createElement('div');
+    div.className = 'ex-row' + (ex.done?' done':'');
+    div.id = 'exrow-'+i;
+    div.innerHTML = `
+      <div>
+        <div class="ex-name${ex.done?' done':''}">${ex.ejercicio}</div>
+        ${ex.nota?`<div class="ex-nota">${ex.nota}</div>`:''}
+        <span class="ex-tag" style="background:${tc.bg};color:${tc.c}">${ex.grupo}</span>
+      </div>
+      <input type="number" class="mini-inp" id="s-${i}" value="${ex.series}" min="1" max="10" onchange="updRow(${i},'series',this.value)">
+      <input type="number" class="mini-inp" id="r-${i}" value="${ex.reps}" min="1" max="50" onchange="updRow(${i},'reps',this.value)">
+      <input type="number" class="mini-inp" id="p-${i}" value="${ex.peso}" min="0" step="0.5" onchange="updRow(${i},'peso',this.value)">
+      <select class="unit-sel" id="u-${i}" onchange="updRow(${i},'unidad',this.value)">
+        <option${ex.unidad==='lbs'?' selected':''}>lbs</option>
+        <option${ex.unidad==='kg'?' selected':''}>kg</option>
+        <option${ex.unidad==='bw'?' selected':''}>bw</option>
+      </select>
+      <button class="ck-btn${ex.done?' on':''}" onclick="toggleEx(${i})" aria-label="Marcar">
+        <i class="ti ti-check"></i>
+      </button>`;
+    container.appendChild(div);
+  });
+  updateProgress();
+}
+
+function updRow(i,f,v) { rows[i][f]=v; }
+
+function toggleEx(i) {
+  rows[i].done = !rows[i].done;
+  const row = document.getElementById('exrow-'+i);
+  row.classList.toggle('done', rows[i].done);
+  row.querySelector('.ex-name').classList.toggle('done', rows[i].done);
+  row.querySelector('.ck-btn').classList.toggle('on', rows[i].done);
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = rows.filter(r=>r.done).length;
+  const total = rows.length;
+  document.getElementById('prog-cnt').textContent = done+'/'+total;
+  document.getElementById('prog-fill').style.width = total ? Math.round(done/total*100)+'%' : '0%';
+  document.getElementById('btn-save').disabled = done === 0;
+}
+
+function resetGym() {
+  document.getElementById('gym-rut').style.display='none';
+  document.getElementById('gym-gen').style.display='block';
+  ['ls1','ls2','ls3','ls4'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  rows=[];
+}
+
+async function guardarFuerza() {
+  if(rows.filter(r=>r.done).length===0){showToast("Marca al menos un ejercicio");return;}
+  const fecha = new Date().toLocaleDateString('es-MX');
+  const data = rows.map(r=>({
+    Fecha:fecha, Dia:document.getElementById('rut-day').textContent,
+    Ejercicio:r.ejercicio, Grupo:r.grupo,
+    Series:document.getElementById('s-'+rows.indexOf(r)).value||r.series,
+    Reps:document.getElementById('r-'+rows.indexOf(r)).value||r.reps,
+    Peso:document.getElementById('p-'+rows.indexOf(r)).value||r.peso,
+    Unidad:r.unidad, Completado:r.done?'SI':'NO'
+  }));
+  showToast("Guardando en Sheets...");
+  switchTab('ia');
+  await askIASheets(`Guarda estas filas en la hoja "Fuerza" del Sheets ID ${SHEET_ID}. Si no existe créala con encabezados: Fecha,Dia,Ejercicio,Grupo,Series,Reps,Peso,Unidad,Completado. Datos: ${JSON.stringify(data)}. Confirma cuántas filas guardaste y si hay algún cambio notable vs sesiones anteriores.`);
+}
+
+// CARDIO
+function toggleMark(type) {
+  cardioState[type] = !cardioState[type];
+  const btn = document.getElementById(type+'-mark');
+  btn.classList.toggle('on', cardioState[type]);
+  btn.textContent = cardioState[type] ? '✓ Listo' : 'Marcar';
+}
+
+async function guardarCardio() {
+  if(!cardioState.run&&!cardioState.swim){showToast("Marca al menos una actividad");return;}
+  const fecha = new Date().toLocaleDateString('es-MX');
+  const filas = [];
+  if(cardioState.run) filas.push({Fecha:fecha,Tipo:'Carrera',Distancia:document.getElementById('run-dist').value,Unidad:'km',Tiempo_min:document.getElementById('run-time').value});
+  if(cardioState.swim) filas.push({Fecha:fecha,Tipo:'Natacion',Distancia:document.getElementById('swim-dist').value,Unidad:'m',Tiempo_min:document.getElementById('swim-time').value||''});
+  switchTab('ia');
+  await askIASheets(`Guarda en la hoja "Cardio" del Sheets ID ${SHEET_ID}. Si no existe créala con: Fecha,Tipo,Distancia,Unidad,Tiempo_min. Datos: ${JSON.stringify(filas)}. Confirma y comenta brevemente el cardio de hoy vs mi historial.`);
+}
+
+// FOOD
+function renderFood() {
+  const wrap = document.getElementById('food-cards');
+  wrap.innerHTML = '';
+  MEALS.forEach(m => {
+    const isCasa = m.loc==='casa';
+    const ac = isCasa ? 'var(--grn)' : 'var(--blue)';
+    const div = document.createElement('div');
+    div.className = 'food-card ' + m.loc;
+    div.innerHTML = `
+      <div class="food-hdr">
+        <span style="font-size:18px">${m.icon}</span>
+        <span class="food-title-text">${m.label}</span>
+        <span class="food-badge ${isCasa?'badge-casa':'badge-ofi'}">${isCasa?'Casa':'Oficina'}</span>
+      </div>
+      <div class="food-body">
+        <div class="food-sug">${m.sug}</div>
+        <textarea class="food-textarea" id="fn-${m.id}" placeholder="Describe lo que comiste..." oninput="foodNotes['${m.id}']=this.value"></textarea>
+        <div class="food-btns">
+          <button class="food-btn hl" onclick="analyzeFood('${m.id}','${m.label}')">Analizar</button>
+          <button class="food-btn" onclick="saveFoodSheets('${m.id}','${m.label}','${m.loc}')">Guardar Sheets</button>
+          <button class="food-btn pur" onclick="askIA('Sugiere 3 opciones para mi ${m.label} más altas en proteína, aptas para ${isCasa?'preparar en casa':'llevar a la oficina'}. Opciones concretas con cantidad, calorías y proteína.')">Sugerir</button>
+        </div>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+async function analyzeFood(id,lbl) {
+  const note = document.getElementById('fn-'+id).value;
+  if(!note){showToast("Describe primero lo que comiste");return;}
+  await askIA(`Analiza mi ${lbl}: "${note}". Dame: calorías estimadas, proteína (g), carbohidratos (g), grasa (g). Evalúa vs mis macros objetivo. Dame 2 sugerencias concretas de mejora para llegar a 187g proteína total.`);
+}
+
+async function saveFoodSheets(id,lbl,loc) {
+  const note = document.getElementById('fn-'+id).value;
+  if(!note){showToast("Describe primero lo que comiste");return;}
+  const fecha = new Date().toLocaleDateString('es-MX');
+  await askIASheets(`Guarda en hoja "Nutricion" del Sheets ID ${SHEET_ID}. Si no existe créala con: Fecha,Tiempo,Ubicacion,Descripcion,Kcal_est,Prot_g,Carbs_g,Grasa_g,Notas. Estima macros de: "${note}". Datos: Fecha=${fecha}, Tiempo=${lbl}, Ubicacion=${loc}. Confirma.`);
+}
+
+// IA
+function setIALoading(on) {
+  iaLoading = on;
+  const dot = document.getElementById('ia-dot');
+  const txt = document.getElementById('ia-status-txt');
+  const btn = document.getElementById('chat-send');
+  dot.classList.toggle('on', on);
+  txt.textContent = on ? 'Procesando...' : 'Agente listo';
+  btn.disabled = on;
+}
+
+async function askIA(prompt) {
+  switchTab('ia');
+  const out = document.getElementById('ia-out');
+  out.textContent = '';
+  setIALoading(true);
+  try {
+    await callAPI(prompt, t => { out.textContent = t; }, false);
+  } catch(e) { out.textContent = 'Error: '+e.message; }
+  setIALoading(false);
+}
+
+async function askIASheets(prompt) {
+  switchTab('ia');
+  const out = document.getElementById('ia-out');
+  out.textContent = '';
+  setIALoading(true);
+  try {
+    await callAPI(prompt, t => { out.textContent = t; }, true);
+  } catch(e) { out.textContent = 'Error: '+e.message; }
+  setIALoading(false);
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  const msg = inp.value.trim();
+  if(!msg || iaLoading) return;
+  inp.value = '';
+  askIA(msg);
+}
+</script>
+</body>
+</html>
