@@ -508,11 +508,10 @@ function showToast(msg) {
 // IA call
 async function callAPI(userMsg, onChunk, withSheets=false) {
   const body = {
-    model:"claude-sonnet-4-20250514", max_tokens:1000, stream:true,
+    model:"claude-sonnet-4-5-20250929", max_tokens:1000, stream:true,
     system:SYSTEM, messages:[{role:"user",content:userMsg}]
   };
-  if(withSheets) body.mcp_servers=[{type:"url",url:"https://drivemcp.googleapis.com/mcp/v1",name:"google-drive-mcp"}];
-  const res = await fetch("https://api.anthropic.com/v1/messages",{
+const res = await fetch("https://api.anthropic.com/v1/messages",{
     method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
   });
   if(!res.ok) throw new Error("API "+res.status);
